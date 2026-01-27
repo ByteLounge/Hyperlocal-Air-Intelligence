@@ -1,0 +1,69 @@
+{
+  "meta": {
+    "source": "Derived from OpenAQ snapshots for Bangalore",
+    "note": "Static fallback for offline demos; values are illustrative, not official."
+  },
+  "stations": [
+    {
+      "id": "silk_board",
+      "name": "Silk Board",
+      "lat": 12.9177,
+      "lon": 77.6238,
+      "history": [
+        { "timestamp": "2024-05-20T06:00:00Z", "pm25": 78, "pm10": 122, "no2": 42 },
+        { "timestamp": "2024-05-20T07:00:00Z", "pm25": 82, "pm10": 130, "no2": 46 },
+        { "timestamp": "2024-05-20T08:00:00Z", "pm25": 90, "pm10": 138, "no2": 55 },
+        { "timestamp": "2024-05-20T09:00:00Z", "pm25": 84, "pm10": 129, "no2": 47 }
+      ]
+    },
+    {
+      "id": "hebbal",
+      "name": "Hebbal",
+      "lat": 13.0358,
+      "lon": 77.597,
+      "history": [
+        { "timestamp": "2024-05-20T06:00:00Z", "pm25": 54, "pm10": 88, "no2": 28 },
+        { "timestamp": "2024-05-20T07:00:00Z", "pm25": 59, "pm10": 96, "no2": 31 },
+        { "timestamp": "2024-05-20T08:00:00Z", "pm25": 65, "pm10": 104, "no2": 36 },
+        { "timestamp": "2024-05-20T09:00:00Z", "pm25": 61, "pm10": 98, "no2": 33 }
+      ]
+    },
+    {
+      "id": "whitefield",
+      "name": "Whitefield",
+      "lat": 12.9698,
+      "lon": 77.75,
+      "history": [
+        { "timestamp": "2024-05-20T06:00:00Z", "pm25": 48, "pm10": 80, "no2": 22 },
+        { "timestamp": "2024-05-20T07:00:00Z", "pm25": 52, "pm10": 86, "no2": 25 },
+        { "timestamp": "2024-05-20T08:00:00Z", "pm25": 57, "pm10": 92, "no2": 27 },
+        { "timestamp": "2024-05-20T09:00:00Z", "pm25": 55, "pm10": 90, "no2": 26 }
+      ]
+    },
+    {
+      "id": "btm",
+      "name": "BTM",
+      "lat": 12.9166,
+      "lon": 77.6101,
+      "history": [
+        { "timestamp": "2024-05-20T06:00:00Z", "pm25": 70, "pm10": 118, "no2": 35 },
+        { "timestamp": "2024-05-20T07:00:00Z", "pm25": 73, "pm10": 122, "no2": 38 },
+        { "timestamp": "2024-05-20T08:00:00Z", "pm25": 79, "pm10": 129, "no2": 41 },
+        { "timestamp": "2024-05-20T09:00:00Z", "pm25": 76, "pm10": 125, "no2": 39 }
+      ]
+    },
+    {
+      "id": "peenya",
+      "name": "Peenya",
+      "lat": 13.0285,
+      "lon": 77.5151,
+      "history": [
+        { "timestamp": "2024-05-20T06:00:00Z", "pm25": 62, "pm10": 110, "no2": 33 },
+        { "timestamp": "2024-05-20T07:00:00Z", "pm25": 66, "pm10": 117, "no2": 35 },
+        { "timestamp": "2024-05-20T08:00:00Z", "pm25": 69, "pm10": 120, "no2": 37 },
+        { "timestamp": "2024-05-20T09:00:00Z", "pm25": 67, "pm10": 118, "no2": 36 }
+      ]
+    }
+  ]
+}
+

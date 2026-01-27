@@ -1,0 +1,15 @@
+{
+  "type": "Polygon",
+  "crs": "WGS84",
+  "note": "Approximate administrative envelope of Bengaluru for client-side checks only.",
+  "coordinates": [
+    [
+      [77.40, 13.15],
+      [77.80, 13.15],
+      [77.80, 12.80],
+      [77.40, 12.80],
+      [77.40, 13.15]
+    ]
+  ]
+}
+

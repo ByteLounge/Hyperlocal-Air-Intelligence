@@ -1,0 +1,39 @@
+{
+  "meta": {
+    "source": "Summarised from OpenStreetMap road graph for Bengaluru",
+    "note": "Traffic score is a relative proxy: HIGH > MEDIUM > LOW."
+  },
+  "grid": [
+    {
+      "id": "silk_board_cell",
+      "bbox": { "minLat": 12.90, "maxLat": 12.95, "minLon": 77.60, "maxLon": 77.66 },
+      "traffic_score": "HIGH"
+    },
+    {
+      "id": "orr_east_cell",
+      "bbox": { "minLat": 12.94, "maxLat": 13.00, "minLon": 77.65, "maxLon": 77.75 },
+      "traffic_score": "HIGH"
+    },
+    {
+      "id": "whitefield_cell",
+      "bbox": { "minLat": 12.94, "maxLat": 13.00, "minLon": 77.72, "maxLon": 77.80 },
+      "traffic_score": "MEDIUM"
+    },
+    {
+      "id": "hebbal_cell",
+      "bbox": { "minLat": 13.02, "maxLat": 13.08, "minLon": 77.56, "maxLon": 77.62 },
+      "traffic_score": "HIGH"
+    },
+    {
+      "id": "inner_south_cell",
+      "bbox": { "minLat": 12.90, "maxLat": 12.98, "minLon": 77.55, "maxLon": 77.62 },
+      "traffic_score": "MEDIUM"
+    },
+    {
+      "id": "outer_west_cell",
+      "bbox": { "minLat": 12.95, "maxLat": 13.05, "minLon": 77.45, "maxLon": 77.55 },
+      "traffic_score": "LOW"
+    }
+  ]
+}
+
