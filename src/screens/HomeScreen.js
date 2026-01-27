@@ -16,20 +16,21 @@ const HomeScreen = ({ userLocation }) => {
     }
   }, [prediction, loading, userLocation]);
 
-  if (loading || !prediction) {
-    return (
-      <View style={styles.loading}>
-        <ActivityIndicator color="#3b82f6" />
-        <Text style={styles.label}>Loading air quality data…</Text>
-      </View>
-    );
-  }
+const pm25 = prediction?.prediction?.pm25 ?? 0;
+const pm10 = prediction?.prediction?.pm10 ?? 0;
+const no2 = prediction?.prediction?.no2 ?? 0;
 
-  const pm25 = prediction.prediction.pm25;
-  const pm10 = prediction.prediction.pm10;
-  const no2 = prediction.prediction.no2;
+const overall = useMemo(() => riskFromPM25(pm25), [pm25]);
 
-  const overall = useMemo(() => riskFromPM25(pm25), [pm25]);
+if (loading || !prediction) {
+  return (
+    <View style={styles.loading}>
+      <ActivityIndicator color="#3b82f6" />
+      <Text style={styles.label}>Loading air quality data…</Text>
+    </View>
+  );
+}
+
   const overallColor = RISK_COLORS[overall] || "#94a3b8";
   const dominant = sources?.dominant?.label || "mixed";
   const icon = SOURCE_ICONS[dominant] || SOURCE_ICONS.mixed;
