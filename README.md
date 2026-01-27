@@ -51,3 +51,15 @@ Swap the bounds, hotspot list, and road-density priors; reuse the AI modules and
 - All computations are JS-only; no TensorFlow or native ML libs.
 - If network calls fail, the app remains demoable via bundled mock data.
 - Keep within Bangalore bounds; Map screen clamps region to avoid panning elsewhere.
+
+## UI
+
+<img width="1080" height="2392" alt="Screenshot_20260127-214749" src="https://github.com/user-attachments/assets/fffa3838-ed3f-4b2a-9742-139502e70eed" />
+
+
+<img width="1080" height="2392" alt="Screenshot_20260127-214801" src="https://github.com/user-attachments/assets/7a000981-fc6d-4718-ab4f-0a5162462f3e" />
+
+
+![Screenshot_20260127-214811](https://github.com/user-attachments/assets/4b2606f2-eefd-4c34-9848-575b0343e821)
+
+
