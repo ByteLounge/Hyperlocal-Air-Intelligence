@@ -1,5 +1,6 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
+import { COLORS, SPACING, TYPOGRAPHY } from "../ui/theme";
 
 const StatCard = ({ title, value, subtitle, accent }) => {
   return (
@@ -13,26 +14,25 @@ const StatCard = ({ title, value, subtitle, accent }) => {
 
 const styles = StyleSheet.create({
   card: {
-    backgroundColor: "#0f172a",
-    padding: 14,
-    borderRadius: 12,
+    backgroundColor: COLORS.card,
+    padding: SPACING.md,
+    borderRadius: 14,
     borderWidth: 1,
-    borderColor: "#3b82f6",
-    marginBottom: 12
+    borderColor: COLORS.border,
+    marginBottom: SPACING.md
   },
   title: {
-    color: "#cbd5f5",
-    fontSize: 12,
-    marginBottom: 6
+    color: COLORS.textSecondary,
+    marginBottom: SPACING.xs,
+    ...TYPOGRAPHY.caption
   },
   value: {
-    fontSize: 24,
-    fontWeight: "700",
+    ...TYPOGRAPHY.h2,
     marginBottom: 4
   },
   subtitle: {
-    color: "#94a3b8",
-    fontSize: 12
+    color: COLORS.textSecondary,
+    ...TYPOGRAPHY.caption
   }
 });
 

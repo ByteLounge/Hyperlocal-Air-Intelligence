@@ -1,13 +1,11 @@
-import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, StyleSheet, ScrollView, ActivityIndicator, Pressable } from "react-native";
+import React, { useEffect, useMemo } from "react";
+import { View, Text, StyleSheet, ScrollView, ActivityIndicator } from "react-native";
 import { useAQStore } from "../state/useAQStore";
-import SourceChips from "../components/SourceChips";
-import Legend from "../components/Legend";
-import { RISK_COLORS, SOURCE_ICONS, adviceForRisk, headlineForRisk, riskFromPM25 } from "../ui/aqiUX";
+import { RISK_COLORS, SOURCE_ICONS, riskFromPM25 } from "../ui/aqiUX";
+import { COLORS, SPACING, TYPOGRAPHY } from "../ui/theme";
 
 const HomeScreen = ({ userLocation }) => {
-  const { prediction, sources, exposure, insights, loading, lastUpdated } = useAQStore();
-  const [showAdvanced, setShowAdvanced] = useState(false);
+  const { prediction, sources, exposure, loading, lastUpdated } = useAQStore();
 
   useEffect(() => {
     // Only kick off initialization once we have a usable location object.
@@ -16,118 +14,128 @@ const HomeScreen = ({ userLocation }) => {
     }
   }, [prediction, loading, userLocation]);
 
-const pm25 = prediction?.prediction?.pm25 ?? 0;
-const pm10 = prediction?.prediction?.pm10 ?? 0;
-const no2 = prediction?.prediction?.no2 ?? 0;
+  const pm25 = prediction?.prediction?.pm25 ?? 0;
+  const overall = useMemo(() => riskFromPM25(pm25), [pm25]);
 
-const overall = useMemo(() => riskFromPM25(pm25), [pm25]);
+  const status = overall === "GOOD" ? "LOW" : overall === "MODERATE" ? "MODERATE" : "HIGH";
+  const statusEmoji = status === "LOW" ? "✔" : status === "MODERATE" ? "⚠" : "❌";
+  const statusColor = status === "LOW" ? RISK_COLORS.GOOD : status === "MODERATE" ? RISK_COLORS.MODERATE : RISK_COLORS.VERY_HIGH;
 
-if (loading || !prediction) {
-  return (
-    <View style={styles.loading}>
-      <ActivityIndicator color="#3b82f6" />
-      <Text style={styles.label}>Loading air quality data…</Text>
-    </View>
-  );
-}
+  if (loading || !prediction) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator color={COLORS.primary} />
+        <Text style={styles.muted}>Loading air quality…</Text>
+      </View>
+    );
+  }
 
-  const overallColor = RISK_COLORS[overall] || "#94a3b8";
-  const dominant = sources?.dominant?.label || "mixed";
-  const icon = SOURCE_ICONS[dominant] || SOURCE_ICONS.mixed;
+  const causePairs = (sources?.paired || []).slice().sort((a, b) => (b.prob || 0) - (a.prob || 0));
+  const likelyCauses = causePairs.slice(0, 3).map((p) => p.label);
+  const actions =
+    status === "LOW"
+      ? ["✅ Safe to go outdoors", "🪟 Open windows if you like", "🚶 Short walks are okay"]
+      : status === "MODERATE"
+        ? ["😷 Wear a mask if stepping out", "🚶 Take breaks outdoors", "👶 Children/elderly: avoid busy roads"]
+        : ["🏠 Avoid long outdoor exposure", "😷 Mask if you must go out", "🏃 Skip outdoor workouts today"];
 
   return (
     <ScrollView style={styles.container}>
-      <Text style={styles.header}>Bangalore Air Quality</Text>
+      <Text style={styles.header}>Air near you</Text>
+      <Text style={styles.subheader}>Is it safe right now?</Text>
 
-      <View style={[styles.hero, { borderColor: overallColor }]}>
-        <Text style={styles.heroTitle}>Overall air quality</Text>
-        <Text style={[styles.heroValue, { color: overallColor }]}>{overall.replace("_", " ")}</Text>
-        <Text style={styles.heroSubtitle}>{headlineForRisk(overall)}</Text>
-        <Text style={styles.heroAdvice}>{adviceForRisk(overall)}</Text>
-        <Legend />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.label}>Likely main cause nearby</Text>
-        <Text style={styles.sourceText}>
-          {icon} {dominant}
+      <View style={[styles.statusCard, { backgroundColor: `${statusColor}20`, borderColor: statusColor }]}>
+        <Text style={styles.statusTitle}>Air status</Text>
+        <Text style={[styles.statusValue, { color: statusColor }]}>
+          {statusEmoji} {status}
         </Text>
-        <SourceChips pairs={sources?.paired || []} />
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.label}>Next hour guidance</Text>
-        <Text style={[styles.risk, exposure?.risk === "HIGH" ? styles.high : exposure?.risk === "MEDIUM" ? styles.medium : styles.low]}>
-          {exposure?.risk === "LOW"
-            ? "Safe for most"
-            : exposure?.risk === "MEDIUM"
-              ? "Take it easy outdoors"
-              : "Avoid long outdoor time"}
+        <Text style={styles.statusHint}>
+          {status === "LOW"
+            ? "Feels okay for most people."
+            : status === "MODERATE"
+              ? "May irritate lungs today."
+              : "Air may feel harsh today."}
         </Text>
       </View>
 
-      <View style={styles.section}>
-        <Text style={styles.label}>What you can do</Text>
-        {insights?.recommendations?.map((r) => (
-          <View key={r.text} style={styles.insight}>
-            <Text style={styles.insightText}>{r.text}</Text>
-            <Text style={styles.reason}>{r.reason}</Text>
-          </View>
-        ))}
-      </View>
-
-      <Pressable onPress={() => setShowAdvanced((v) => !v)} style={styles.advancedBtn}>
-        <Text style={styles.advancedText}>{showAdvanced ? "Hide advanced info" : "Show advanced info"}</Text>
-      </Pressable>
-
-      {showAdvanced ? (
-        <View style={styles.advancedCard}>
-          <Text style={styles.advancedTitle}>Advanced (numbers)</Text>
-          <Text style={styles.advancedLine}>PM2.5: {pm25}</Text>
-          <Text style={styles.advancedLine}>PM10: {pm10}</Text>
-          <Text style={styles.advancedLine}>NO₂: {no2}</Text>
-          <Text style={styles.advancedLine}>Model confidence: {prediction?.confidence?.toUpperCase()}</Text>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>Likely causes near you</Text>
+        <View style={styles.causesRow}>
+          {(likelyCauses.length ? likelyCauses : ["traffic", "construction", "waste"]).slice(0, 3).map((c) => (
+            <View key={c} style={styles.causePill}>
+              <Text style={styles.causeIcon}>{SOURCE_ICONS[c] || SOURCE_ICONS.mixed}</Text>
+              <Text style={styles.causeText}>{c === "waste" ? "Waste burning" : c === "mixed" ? "Mixed" : c[0].toUpperCase() + c.slice(1)}</Text>
+            </View>
+          ))}
         </View>
-      ) : null}
+      </View>
 
-      <Text style={styles.footer}>Updated: {lastUpdated ? new Date(lastUpdated).toLocaleTimeString() : "—"}</Text>
+      <View style={styles.card}>
+        <Text style={styles.cardTitle}>What should I do?</Text>
+        {actions.map((a) => (
+          <Text key={a} style={styles.bullet}>
+            {a}
+          </Text>
+        ))}
+        {exposure?.risk ? (
+          <Text style={styles.note}>
+            {exposure.risk === "LOW"
+              ? "Tip: Short outdoor time is usually fine."
+              : exposure.risk === "MEDIUM"
+                ? "Tip: Take it easy outdoors."
+                : "Tip: Keep outdoor time short today."}
+          </Text>
+        ) : null}
+      </View>
+
+      <Text style={styles.footer}>Updated {lastUpdated ? new Date(lastUpdated).toLocaleTimeString() : "—"}</Text>
     </ScrollView>
   );
 };
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#0b1220", padding: 16 },
-  header: { color: "#e2e8f0", fontSize: 20, fontWeight: "700", marginBottom: 4 },
-  subheader: { color: "#94a3b8", marginBottom: 12 },
-  hero: {
-    backgroundColor: "#0f172a",
-    padding: 14,
-    borderRadius: 14,
+  container: { flex: 1, backgroundColor: COLORS.background, padding: SPACING.lg },
+  header: { color: COLORS.textPrimary, ...TYPOGRAPHY.h1, marginBottom: 4 },
+  subheader: { color: COLORS.textSecondary, ...TYPOGRAPHY.body, marginBottom: SPACING.md },
+
+  statusCard: {
+    borderRadius: 16,
+    padding: SPACING.lg,
     borderWidth: 2,
-    marginTop: 8,
-    marginBottom: 12
+    marginBottom: SPACING.md
   },
-  heroTitle: { color: "#cbd5f5", fontSize: 13, marginBottom: 6 },
-  heroValue: { fontSize: 36, fontWeight: "800", letterSpacing: 0.5 },
-  heroSubtitle: { color: "#e2e8f0", marginTop: 6, fontSize: 14, fontWeight: "600" },
-  heroAdvice: { color: "#94a3b8", marginTop: 6, fontSize: 13, lineHeight: 18 },
-  section: { marginVertical: 12 },
-  label: { color: "#cbd5f5", fontSize: 13, marginBottom: 6 },
-  sourceText: { color: "#e2e8f0", fontSize: 16, fontWeight: "700", marginBottom: 6, textTransform: "capitalize" },
-  risk: { fontSize: 20, fontWeight: "700" },
-  high: { color: "#ef4444" },
-  medium: { color: "#fbbf24" },
-  low: { color: "#22c55e" },
-  insight: { backgroundColor: "#111827", padding: 10, borderRadius: 10, borderWidth: 1, borderColor: "#1f2937", marginBottom: 8 },
-  insightText: { color: "#e2e8f0", fontWeight: "600" },
-  reason: { color: "#94a3b8", fontSize: 12, marginTop: 4 },
-  advancedBtn: { marginTop: 8, paddingVertical: 10 },
-  advancedText: { color: "#93c5fd", fontWeight: "700" },
-  advancedCard: { backgroundColor: "#0f172a", padding: 12, borderRadius: 12, borderWidth: 1, borderColor: "#1f2937" },
-  advancedTitle: { color: "#cbd5f5", fontWeight: "700", marginBottom: 6 },
-  advancedLine: { color: "#94a3b8", marginBottom: 2 },
-  footer: { color: "#475569", marginTop: 16, fontSize: 12 },
-  loading: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: "#0b1220" }
+  statusTitle: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption },
+  statusValue: { marginTop: 6, ...TYPOGRAPHY.h1, letterSpacing: 0.5 },
+  statusHint: { color: COLORS.textSecondary, marginTop: 6, ...TYPOGRAPHY.body },
+
+  card: {
+    backgroundColor: COLORS.card,
+    borderRadius: 14,
+    padding: SPACING.md,
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    marginBottom: SPACING.md
+  },
+  cardTitle: { color: COLORS.textPrimary, ...TYPOGRAPHY.h3, marginBottom: SPACING.sm },
+  causesRow: { flexDirection: "row", flexWrap: "wrap", gap: SPACING.sm },
+  causePill: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#ffffff",
+    borderWidth: 1,
+    borderColor: COLORS.border,
+    paddingHorizontal: SPACING.sm,
+    paddingVertical: SPACING.xs,
+    borderRadius: 999
+  },
+  causeIcon: { marginRight: 8, fontSize: 16 },
+  causeText: { color: COLORS.textPrimary, ...TYPOGRAPHY.body },
+
+  bullet: { color: COLORS.textPrimary, ...TYPOGRAPHY.body, marginBottom: 6 },
+  note: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginTop: SPACING.xs },
+  footer: { color: COLORS.textMuted, ...TYPOGRAPHY.caption, marginTop: SPACING.sm, marginBottom: SPACING.xl },
+  muted: { color: COLORS.textSecondary, ...TYPOGRAPHY.body, marginTop: SPACING.sm },
+  loading: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.background }
 });
 
 export default HomeScreen;

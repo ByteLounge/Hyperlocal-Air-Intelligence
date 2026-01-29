@@ -6,10 +6,11 @@ export const BANGALORE_BOUNDS = {
 };
 
 export const DEFAULT_REGION = {
-  latitude: 12.9716,
-  longitude: 77.5946,
-  latitudeDelta: 0.25,
-  longitudeDelta: 0.25
+  // India (roughly centered)
+  latitude: 22.5937,
+  longitude: 78.9629,
+  latitudeDelta: 22,
+  longitudeDelta: 22
 };
 
 export const HOTSPOTS = [

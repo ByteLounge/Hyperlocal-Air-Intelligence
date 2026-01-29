@@ -98,19 +98,46 @@ export const predictHyperlocalAQI = (userLocation, stations, wind) => {
   return { prediction, confidence, usedStations: contributions };
 };
 
-export const generateGridHeatmap = (stations, gridSize = 5) => {
-  const latMin = 12.80;
-  const latMax = 13.15;
-  const lonMin = 77.40;
-  const lonMax = 77.80;
-  const latStep = (latMax - latMin) / gridSize;
-  const lonStep = (lonMax - lonMin) / gridSize;
+const defaultBoundsFromStations = (stations) => {
+  if (!stations || stations.length === 0) return null;
+  let minLat = 90;
+  let maxLat = -90;
+  let minLon = 180;
+  let maxLon = -180;
+  stations.forEach((s) => {
+    minLat = Math.min(minLat, s.lat);
+    maxLat = Math.max(maxLat, s.lat);
+    minLon = Math.min(minLon, s.lon);
+    maxLon = Math.max(maxLon, s.lon);
+  });
+  // Expand slightly so the grid isn't too tight.
+  const padLat = Math.max(0.05, (maxLat - minLat) * 0.25);
+  const padLon = Math.max(0.05, (maxLon - minLon) * 0.25);
+  return {
+    minLat: minLat - padLat,
+    maxLat: maxLat + padLat,
+    minLon: minLon - padLon,
+    maxLon: maxLon + padLon
+  };
+};
+
+/**
+ * Generates a PM2.5 grid for map heatmaps.
+ * - No hardcoded city bounds.
+ * - Provide explicit bounds for city-specific rendering.
+ */
+export const generateGridHeatmap = (stations, { bounds, gridSize = 6 } = {}) => {
+  const b = bounds || defaultBoundsFromStations(stations);
+  if (!b) return [];
+
+  const latStep = (b.maxLat - b.minLat) / gridSize;
+  const lonStep = (b.maxLon - b.minLon) / gridSize;
 
   const cells = [];
   for (let i = 0; i < gridSize; i++) {
     for (let j = 0; j < gridSize; j++) {
-      const centerLat = latMin + latStep * (i + 0.5);
-      const centerLon = lonMin + lonStep * (j + 0.5);
+      const centerLat = b.minLat + latStep * (i + 0.5);
+      const centerLon = b.minLon + lonStep * (j + 0.5);
       const pred = predictHyperlocalAQI(
         { latitude: centerLat, longitude: centerLon },
         stations,

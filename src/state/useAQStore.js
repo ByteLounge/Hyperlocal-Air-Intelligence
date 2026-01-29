@@ -1,5 +1,6 @@
 import { create } from "zustand";
-import { getLatestMeasurements } from "../services/openAQService";
+import { getLatestMeasurementsNear } from "../services/openAQService";
+import { getAirQuality } from "../services/airQualityProvider";
 import { getWindData } from "../services/openWeatherService";
 import { predictHyperlocalAQI, generateGridHeatmap } from "../ai/aqiPrediction";
 import { attributePollutionSources } from "../ai/sourceAttribution";
@@ -16,6 +17,8 @@ export const useAQStore = create((set, get) => ({
   exposure: null,
   insights: null,
   lastUpdated: null,
+  dataSource: "mock", // "openaq" | "cache" | "static" | "mock"
+  dataSourceNote: null,
   loading: false,
   error: null,
   setError: (error) => set({ error }),
@@ -30,12 +33,15 @@ export const useAQStore = create((set, get) => ({
 
     set({ loading: true, error: null });
     try {
-      // 1) Pull OpenAQ Bangalore measurements and OpenWeather wind; both have
-      // in-module caching so they stay rate-limit safe and mobile friendly.
-      const [stations, wind] = await Promise.all([
-        getLatestMeasurements(),
+      // Use the robust airQualityProvider with 410 handling and fallback chain
+      const [aqData, wind] = await Promise.all([
+        getAirQuality({ latitude: safeLocation.latitude, longitude: safeLocation.longitude, radiusKm: 75 }),
         getWindData(safeLocation.latitude, safeLocation.longitude)
       ]);
+
+      const stations = aqData.stations || [];
+      const { dataSource, lastUpdated, note } = aqData.meta || {};
+
       const predictionResult = predictHyperlocalAQI(safeLocation, stations, wind);
       const sources = attributePollutionSources(predictionResult.prediction, {
         hour: new Date().getHours(),
@@ -50,6 +56,7 @@ export const useAQStore = create((set, get) => ({
         hour: new Date().getHours()
       });
       const grid = generateGridHeatmap(stations);
+      
       set({
         stations,
         wind,
@@ -58,11 +65,18 @@ export const useAQStore = create((set, get) => ({
         exposure,
         insights,
         grid,
-        lastUpdated: new Date().toISOString()
+        lastUpdated: new Date().toISOString(),
+        dataSource: dataSource || "unknown",
+        dataSourceNote: note || null
       });
     } catch (e) {
       console.warn("Initialization failed", e);
-      set({ error: "Unable to refresh data, using cached mock data" });
+      set({ 
+        error: "Unable to refresh data, using cached mock data",
+        dataSource: "mock",
+        dataSourceNote: "Limited data available, showing best estimate"
+      });
+      
       const wind = await getWindData(safeLocation.latitude, safeLocation.longitude);
       const predictionResult = predictHyperlocalAQI(safeLocation, mockStations, wind);
       const sources = attributePollutionSources(predictionResult.prediction, { hour: new Date().getHours(), wind });

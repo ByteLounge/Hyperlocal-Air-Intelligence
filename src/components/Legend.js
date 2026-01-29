@@ -1,6 +1,7 @@
 import React from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { RISK_COLORS } from "../ui/aqiUX";
+import { COLORS, SPACING, TYPOGRAPHY } from "../ui/theme";
 
 const LegendItem = ({ color, label }) => (
   <View style={styles.item}>
@@ -9,7 +10,18 @@ const LegendItem = ({ color, label }) => (
   </View>
 );
 
-const Legend = () => {
+const Legend = ({ variant = "detailed" }) => {
+  // Map-friendly, non-technical labels.
+  if (variant === "simple") {
+    return (
+      <View style={styles.container}>
+        <LegendItem color={RISK_COLORS.GOOD} label="Safe" />
+        <LegendItem color={RISK_COLORS.MODERATE} label="Caution" />
+        <LegendItem color={RISK_COLORS.VERY_HIGH} label="Unsafe" />
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       <LegendItem color={RISK_COLORS.GOOD} label="Good" />
@@ -24,12 +36,12 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: "row",
     flexWrap: "wrap",
-    gap: 10,
-    paddingTop: 6
+    gap: SPACING.sm,
+    paddingTop: SPACING.xs
   },
   item: { flexDirection: "row", alignItems: "center" },
   swatch: { width: 10, height: 10, borderRadius: 3, marginRight: 6 },
-  text: { color: "#cbd5f5", fontSize: 12 }
+  text: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption }
 });
 
 export default Legend;

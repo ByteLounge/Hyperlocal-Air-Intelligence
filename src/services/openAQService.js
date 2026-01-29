@@ -2,7 +2,7 @@ import fallbackData from "../data/openaq_bangalore.json";
 
 // Simple in-memory cache to stay friendly with OpenAQ rate limits
 let stationsCache = { data: null, fetchedAt: 0 };
-let measurementsCache = { data: null, fetchedAt: 0 };
+let measurementsCache = { key: null, data: null, fetchedAt: 0 };
 const CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
 
 const OPENAQ_BASE = "https://api.openaq.org/v2";
@@ -71,13 +71,31 @@ export const getBangaloreStations = async () => {
  *   [{ id, name, lat, lon, history: [{ timestamp, pm25, pm10, no2 }, ...] }]
  */
 export const getLatestMeasurements = async () => {
-  if (isFresh(measurementsCache)) {
+  // Default behavior remains Bangalore-centric for legacy callers.
+  return getLatestMeasurementsNear();
+};
+
+/**
+ * Fetches latest PM2.5 / PM10 / NO₂ measurements near a location in India.
+ * Falls back to bundled Bangalore dataset when network/API fails.
+ *
+ * Options:
+ * - latitude/longitude: center point
+ * - radiusKm: search radius in km (OpenAQ supports radius in meters)
+ */
+export const getLatestMeasurementsNear = async ({ latitude, longitude, radiusKm = 50 } = {}) => {
+  const key = latitude != null && longitude != null ? `${latitude.toFixed(3)},${longitude.toFixed(3)}:${radiusKm}` : "bangalore";
+  if (isFresh(measurementsCache) && measurementsCache.key === key) {
     return measurementsCache.data;
   }
 
   try {
     // Pull latest measurements; we deliberately limit to keep payload small.
-    const url = `${OPENAQ_BASE}/measurements?city=Bangalore&parameter[]=pm25&parameter[]=pm10&parameter[]=no2&limit=200&sort=desc&order_by=datetime`;
+    const baseParams = `parameter[]=pm25&parameter[]=pm10&parameter[]=no2&limit=300&sort=desc&order_by=datetime`;
+    const url =
+      latitude != null && longitude != null
+        ? `${OPENAQ_BASE}/measurements?country=IN&coordinates=${latitude},${longitude}&radius=${Math.round(radiusKm * 1000)}&${baseParams}`
+        : `${OPENAQ_BASE}/measurements?city=Bangalore&${baseParams}`;
     const res = await fetch(url, {
       headers: {
         Accept: "application/json",
@@ -126,7 +144,7 @@ export const getLatestMeasurements = async () => {
       history: s.history.slice(-24)
     }));
 
-    measurementsCache = { data: stations, fetchedAt: now() };
+    measurementsCache = { key, data: stations, fetchedAt: now() };
     return stations;
   } catch (e) {
     console.warn("OpenAQ fetch failed, using static dataset", e);
@@ -138,7 +156,7 @@ export const getLatestMeasurements = async () => {
         lon: s.lon,
         history: s.history || []
       })) || [];
-    measurementsCache = { data: stations, fetchedAt: now() };
+    measurementsCache = { key, data: stations, fetchedAt: now() };
     return stations;
   }
 };

@@ -9,6 +9,7 @@ import InsightsScreen from "./src/screens/InsightsScreen";
 import MapScreen from "./src/screens/MapScreen";
 import { useAQStore } from "./src/state/useAQStore";
 import useUserLocation from "./src/hooks/useUserLocation";
+import { COLORS } from "./src/ui/theme";
 
 const Tab = createBottomTabNavigator();
 
@@ -16,11 +17,11 @@ const navTheme = {
   ...DefaultTheme,
   colors: {
     ...DefaultTheme.colors,
-    background: "#0b1220",
-    card: "#0f172a",
-    text: "#e2e8f0",
-    primary: "#3b82f6",
-    border: "#1f2937"
+    background: COLORS.background,
+    card: COLORS.card,
+    text: COLORS.textPrimary,
+    primary: COLORS.primary,
+    border: COLORS.border
   }
 };
 
@@ -33,9 +34,9 @@ export default function App() {
     return (
       <SafeAreaProvider>
         <SafeAreaView style={styles.loading}>
-          <ActivityIndicator color="#3b82f6" />
+          <ActivityIndicator color={COLORS.primary} />
           <Text style={styles.text}>Getting your location…</Text>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
         </SafeAreaView>
       </SafeAreaProvider>
     );
@@ -47,7 +48,7 @@ export default function App() {
       <SafeAreaProvider>
         <SafeAreaView style={styles.loading}>
           <Text style={styles.text}>Location permission denied. Using city center.</Text>
-          <StatusBar style="light" />
+          <StatusBar style="dark" />
         </SafeAreaView>
       </SafeAreaProvider>
     );
@@ -56,13 +57,13 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <NavigationContainer theme={navTheme}>
-        <StatusBar style="light" />
+        <StatusBar style="dark" />
         <Tab.Navigator
           screenOptions={{
             headerShown: false,
-            tabBarActiveTintColor: "#3b82f6",
-            tabBarInactiveTintColor: "#94a3b8",
-            tabBarStyle: { backgroundColor: "#0f172a", borderTopColor: "#1f2937" }
+            tabBarActiveTintColor: COLORS.primary,
+            tabBarInactiveTintColor: COLORS.textSecondary,
+            tabBarStyle: { backgroundColor: COLORS.card, borderTopColor: COLORS.border }
           }}
         >
           <Tab.Screen name="Home">{() => <HomeScreen userLocation={location} />}</Tab.Screen>
@@ -80,17 +81,17 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  loading: { flex: 1, backgroundColor: "#0b1220", alignItems: "center", justifyContent: "center" },
-  text: { color: "#e2e8f0", marginTop: 8 },
+  loading: { flex: 1, backgroundColor: COLORS.background, alignItems: "center", justifyContent: "center" },
+  text: { color: COLORS.textPrimary, marginTop: 8 },
   banner: {
     position: "absolute",
     bottom: 10,
     alignSelf: "center",
-    backgroundColor: "#111827",
+    backgroundColor: COLORS.card,
     paddingHorizontal: 12,
     paddingVertical: 8,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: "#1f2937"
+    borderColor: COLORS.border
   }
 });
