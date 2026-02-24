@@ -47,7 +47,7 @@ const HomeScreen = ({ userLocation }) => {
       <View style={[styles.statusCard, { backgroundColor: `${statusColor}20`, borderColor: statusColor }]}>
         <Text style={styles.statusTitle}>Air status</Text>
         <Text style={[styles.statusValue, { color: statusColor }]}>
-          {statusEmoji} {status}
+          {statusEmoji} {status} <Text style={styles.locationBracket}>  [Goa]</Text>
         </Text>
         <Text style={styles.statusHint}>
           {status === "LOW"
@@ -135,7 +135,8 @@ const styles = StyleSheet.create({
   note: { color: COLORS.textSecondary, ...TYPOGRAPHY.caption, marginTop: SPACING.xs },
   footer: { color: COLORS.textMuted, ...TYPOGRAPHY.caption, marginTop: SPACING.sm, marginBottom: SPACING.xl },
   muted: { color: COLORS.textSecondary, ...TYPOGRAPHY.body, marginTop: SPACING.sm },
-  loading: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.background }
+  loading: { flex: 1, justifyContent: "center", alignItems: "center", backgroundColor: COLORS.background },
+  locationBracket: { fontSize: 14, fontWeight: "500", opacity: 0.8, color: "#000000" }
 });
 
 export default HomeScreen;
