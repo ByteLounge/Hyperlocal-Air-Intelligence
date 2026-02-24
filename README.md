@@ -27,9 +27,16 @@ Whether you're planning outdoor activities, monitoring long-term exposure risks,
 
 ## 📱 Screenshots
 
-<img width="1080" height="2392" alt="Home Screen - Hyperlocal AQI" src="https://github.com/user-attachments/assets/fffa3838-ed3f-4b2a-9742-139502e70eed" />
-<img width="1080" height="2392" alt="Insights Screen - Source Attribution & Trends" src="https://github.com/user-attachments/assets/7a000981-fc6d-4718-ab4f-0a5162462f3e" />
-<img width="1080" height="2392" alt="Map Screen - Color-Coded Heatmap" src="https://github.com/user-attachments/assets/4b2606f2-eefd-4c34-9848-575b0343e821" />
+<img width="1080" height="2392" alt="Screenshot_20260224-212001" src="https://github.com/user-attachments/assets/eec23af3-4087-49ee-8387-b2891db3b15e" />
+
+<img width="1080" height="2392" alt="Screenshot_20260224-212015" src="https://github.com/user-attachments/assets/c3cb86cb-b2d6-41c9-ad26-d972d6ee8343" />
+
+![Screenshot_20260224-212040](https://github.com/user-attachments/assets/681d769d-15e6-4a29-a1e7-999f31de6ffc)
+
+<img width="1080" height="2392" alt="Screenshot_20260224-212049" src="https://github.com/user-attachments/assets/eee3a2ff-7721-4183-bf9f-ce4d9a3c3c92" />
+
+<img width="1080" height="2392" alt="Screenshot_20260224-212055" src="https://github.com/user-attachments/assets/a2ac72cc-ace3-459c-96d4-e2ac0cbe9c79" />
+
 
 ## 🚀 Quick Start
 
